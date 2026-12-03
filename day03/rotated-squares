@@ -1,0 +1,64 @@
+#!/usr/bin/env bash:set tabstop=4
+
+rows=0
+cols=0
+declare -a grid
+
+
+# Read grid into array
+
+while read row; do
+	[[ $cols -eq 0 ]] && cols=${#row}
+	grid[$rows]=$row
+	rows=$(( rows + 1 ))
+done
+
+echo Read $rows rows of $cols columns
+
+for ((j=0;j<rows;j++)); do
+	echo ${grid[$j]}
+done
+
+
+# Scan each row for a '#' (A) then search left for the next '#' (B)
+# Then check the row+(B-A) for # at A and B
+# "only look for a square to the right and down of the current #
+squares=0
+
+for ((r=0;r<rows;r++)); do
+	for ((c=0;c<cols;c++)); do
+
+		# find upper left '#'
+		if [[ ${grid[$r]:$c:1} = '#' ]]; then
+			echo "Found # at $c,$r"
+
+			# Look right and down
+			for ((rr=r;rr<rows;rr++)); do
+				for ((cr=c+1;cr<cols;cr++)); do
+					if [[ ${grid[$rr]:$cr:1} = '#' ]]; then
+						#echo "Found next # at $cr,$rr"
+						# check for lower left and right
+						llc=$(( c - (rr-r) ))
+						llr=$(( r + (cr-c) ))
+						lrc=$(( cr - (rr-r) ))
+						lrr=$(( rr + (cr-c) ))
+
+						# Check boundaries, 
+						if [[ $llc -ge 0 ]] && [[ $lrr -lt rows ]] ; then 
+						#echo "Checking ($c,$r),($cr,$rr),($llc,$llr),($lrc,$lrr)"
+							if [[ ${grid[$llr]:$llc:1} = '#' ]] && [[ ${grid[$lrr]:$lrc:1} = '#' ]]; then
+								echo "Found a rotated square! at ($c,$r),($cr,$rr),($llc,$llr),($lrc,$lrr)"
+								squares=$(( squares+1 ))
+							fi
+						fi
+					fi
+				done
+			done
+
+		fi
+	done
+
+done
+
+echo "Found $squares"
+

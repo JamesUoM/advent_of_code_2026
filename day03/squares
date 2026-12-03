@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+rows=0
+cols=0
+declare -a grid
+
+
+# Read grid into array
+
+while read row; do
+	[[ $cols -eq 0 ]] && cols=${#row}
+	grid[$rows]=$row
+	rows=$(( rows + 1 ))
+done
+
+echo Read $rows rows of $cols columns
+
+for ((j=0;j<rows;j++)); do
+	echo ${grid[$j]}
+done
+
+
+# Scan each row for a '#' (A) then search left for the next '#' (B)
+# Then check the row+(B-A) for # at A and B
+# "only look for a square to the right and down of the current #
+squares=0
+
+for ((r=0;r<rows;r++)); do
+	for ((c=0;c<cols;c++)); do
+
+		# find upper left '#'
+		if [[ ${grid[$r]:$c:1} = '#' ]]; then
+			echo "Found # at $c,$r"
+			# Look right
+			for ((cr=c+1;cr<rows;cr++)); do
+				if [[ ${grid[$r]:$cr:1} = '#' ]]; then
+                        		echo "Found next # at $cr,$r"
+					# check for lower left and right
+					rl=$(( r + (cr-c) ))
+					if [[ ${grid[$rl]:$c:1} = '#' ]] && [[ ${grid[$rl]:$cr:1} = '#' ]]; then
+						echo "Found a square! at $c,$r to $cr,$rl"
+						squares=$(( squares+1 ))
+					fi
+				fi
+			done
+		fi
+	done
+
+done
+
+echo "Found $squares"
+

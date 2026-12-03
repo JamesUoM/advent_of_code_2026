@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+declare -A cols
+
+for c in r o y g b v; do
+	cols[$c]=0
+done
+
+
+distance=1
+while read -n 1 c; do
+	a=$(( cols[$c]++ ))
+done 
+
+for c in r o y g b v; do
+        echo "$c = ${cols[$c]}"
+	distance=$(( distance + (cols[$c]*6-1) )) 
+done
+
+
+echo $distance

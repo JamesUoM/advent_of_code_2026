@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+colstr="roygbv"
+declare -A pos
+declare -A dist
+
+i=0
+for c in r o y g b v; do
+	pos[$c]=$(( i++))
+done
+
+
+for cs in r o y g b v; do
+        for cd in r o y g b v; do
+		coord="$cs,$cd"
+		# modulo % M of -ve number gives return the number not M+num		
+        	dist["$cs,$cd"]=$(( pos[$cd] - pos[$cs] ))
+		if [ ${dist["$cs,$cd"]} -eq 0 ] ; then 
+			dist["$cs,$cd"]=${#colstr}
+		elif [ ${dist["$cs,$cd"]} -lt 0 ] ; then
+                        dist["$cs,$cd"]=$(( 6 + dist["$cs,$cd"] ))
+		fi
+		echo -n "${dist[$cs,$cd]} "
+	done
+	echo
+done
+
+echo Reading waypoints
+start="r"
+distance=0
+while read -n 1 end; do
+	distance=$(( distance + dist[$start,$end] ))
+	start=$end
+done 
+
+echo $distance
